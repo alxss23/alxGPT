@@ -1,0 +1,14 @@
+{
+  "total_partidas": 8,
+  "media_turnos": 17.37,
+  "media_bombas": 0.25,
+  "causas_termino": {
+    "inimigo": 1,
+    "explosao": 1,
+    "sucesso": 2,
+    "desistencia": 4
+  },
+  "turno_eliminacao": 13.17,
+  "partidas_com_eliminacao": 2,
+  "taxa_destruicao_obs": 0.0056
+}

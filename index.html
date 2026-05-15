@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Simulador von Neumann com Python</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <main class="app">
+    <section class="hero">
+      <p class="eyebrow">Arquitetura de Computadores</p>
+      <h1>Do Python ao hexadecimal no modelo de von Neumann</h1>
+      <p class="hero__copy">
+        Digite uma operação simples em Python com no máximo duas variáveis, gere a tradução para
+        assembly e acompanhe o ciclo de instrução completo até o código de máquina em hexadecimal.
+      </p>
+    </section>
+
+    <section class="dashboard">
+      <article class="panel panel--wide">
+        <div class="panel__header">
+          <div>
+            <p class="panel__label">Entrada</p>
+            <h2>Operação em Python</h2>
+          </div>
+          <div id="compile-status" class="badge badge--violet">Aguardando compilação</div>
+        </div>
+
+        <div class="editor">
+          <label class="editor__label" for="python-code">Expressão</label>
+          <textarea id="python-code" class="editor__input" rows="4">resultado = a + b</textarea>
+          <p class="editor__hint">
+            Exemplos válidos: <code>resultado = a + b</code>, <code>saida = x - y</code>. Apenas
+            soma ou subtração com duas variáveis.
+          </p>
+        </div>
+
+        <div class="variables">
+          <label class="field">
+            <span>Valor da variável 1</span>
+            <input id="var-a" type="number" value="9">
+          </label>
+          <label class="field">
+            <span>Valor da variável 2</span>
+            <input id="var-b" type="number" value="4">
+          </label>
+        </div>
+
+        <div class="actions">
+          <button id="compile-button" type="button">Compilar</button>
+          <button id="step-button" type="button">Avançar ciclo</button>
+          <button id="run-button" type="button">Executar tudo</button>
+          <button id="reset-button" type="button">Reiniciar</button>
+          <button id="sound-button" type="button">Som ligado</button>
+        </div>
+
+        <div class="format-switcher">
+          <span class="format-switcher__label">Visualização do código de máquina</span>
+          <div class="format-switcher__controls">
+            <button id="hex-mode-button" type="button">Hexadecimal</button>
+            <button id="bin-mode-button" type="button">Binário</button>
+          </div>
+        </div>
+
+        <p id="error-message" class="error-message" hidden></p>
+      </article>
+
+      <article class="panel">
+        <div class="panel__header">
+          <div>
+            <p class="panel__label">Tradução</p>
+            <h2>Pipeline didático</h2>
+          </div>
+          <div id="phase-badge" class="badge badge--blue">Pronto</div>
+        </div>
+
+        <div class="stack">
+          <div class="stack-card">
+            <span>Python</span>
+            <strong id="python-preview">resultado = a + b</strong>
+          </div>
+          <div class="stack-card">
+            <span>Interpretação</span>
+            <strong id="parsed-preview">Somar a com b</strong>
+          </div>
+          <div class="stack-card">
+            <span>Assembly</span>
+            <pre id="assembly-preview" class="code-box"></pre>
+          </div>
+          <div class="stack-card">
+            <span id="machine-code-label">Código de máquina</span>
+            <pre id="hex-preview" class="code-box"></pre>
+          </div>
+        </div>
+      </article>
+
+      <article class="panel">
+        <div class="panel__header">
+          <div>
+            <p class="panel__label">CPU</p>
+            <h2>Registradores e sinais</h2>
+          </div>
+          <strong id="instruction-counter" class="counter">Instruções executadas: 0</strong>
+        </div>
+
+        <div class="registers">
+          <div class="register-card register-card--emerald">
+            <span>PC</span>
+            <strong id="reg-pc">0</strong>
+            <small>Contador de Programa: aponta para a próxima instrução.</small>
+          </div>
+          <div class="register-card register-card--amber">
+            <span>MAR</span>
+            <strong id="reg-mar">-</strong>
+            <small>Registrador de Endereço de Memória: indica qual posição será acessada.</small>
+          </div>
+          <div class="register-card register-card--rose">
+            <span>MDR</span>
+            <strong id="reg-mdr">-</strong>
+            <small>Registrador de Dados de Memória: guarda o valor lido ou escrito.</small>
+          </div>
+          <div class="register-card register-card--sky">
+            <span>IR</span>
+            <strong id="reg-ir">-</strong>
+            <small>Registrador de Instrução: mantém a instrução que está sendo executada.</small>
+          </div>
+          <div class="register-card register-card--violet">
+            <span>ACC</span>
+            <strong id="reg-acc">0</strong>
+            <small>Acumulador</small>
+          </div>
+          <div class="register-card register-card--gold">
+            <span>OUT</span>
+            <strong id="reg-out">-</strong>
+            <small>Saída final</small>
+          </div>
+        </div>
+
+        <div class="signals">
+          <div class="signal signal--emerald">
+            <span class="signal__label">Barramento de endereços</span>
+            <strong id="address-bus">Aguardando</strong>
+          </div>
+          <div class="signal signal--rose">
+            <span class="signal__label">Barramento de dados</span>
+            <strong id="data-bus">Aguardando</strong>
+          </div>
+          <div class="signal signal--sky">
+            <span class="signal__label">Unidade de controle</span>
+            <strong id="control-unit">Pronta</strong>
+          </div>
+          <div class="signal signal--gold">
+            <span class="signal__label">ULA</span>
+            <strong id="alu-state">Sem operação</strong>
+          </div>
+        </div>
+
+        <div class="legend-box">
+          <h3>Legenda rápida</h3>
+          <ul class="glossary">
+            <li><strong>PC</strong>: mostra onde está a próxima instrução do programa.</li>
+            <li><strong>MAR</strong>: mostra qual endereço da memória a CPU quer acessar.</li>
+            <li><strong>MDR</strong>: mostra o dado que saiu ou entrou na memória.</li>
+            <li><strong>IR</strong>: mostra a instrução atual que a CPU está interpretando.</li>
+            <li><strong>ACC</strong>: acumulador usado pela ULA para contas e resultados temporários.</li>
+            <li><strong>OUT</strong>: saída final produzida pelo programa.</li>
+          </ul>
+        </div>
+      </article>
+
+      <article class="panel panel--wide">
+        <div class="panel__header">
+          <div>
+            <p class="panel__label">Memória compartilhada</p>
+            <h2>Instruções, dados e código de máquina</h2>
+          </div>
+          <div class="legend">
+            <span><i class="legend__swatch legend__swatch--pc"></i> PC</span>
+            <span><i class="legend__swatch legend__swatch--mar"></i> MAR</span>
+            <span><i class="legend__swatch legend__swatch--ir"></i> IR</span>
+          </div>
+        </div>
+        <div id="memory" class="memory" aria-live="polite"></div>
+      </article>
+
+      <article class="panel panel--wide">
+        <div class="panel__header">
+          <div>
+            <p class="panel__label">Ordem de execução</p>
+            <h2>Sequência das instruções</h2>
+          </div>
+          <div id="sequence-status" class="badge badge--violet">Aguardando compilação</div>
+        </div>
+        <div id="sequence" class="sequence"></div>
+      </article>
+
+      <article class="panel panel--wide">
+        <div class="panel__header">
+          <div>
+            <p class="panel__label">Explicação passo a passo</p>
+            <h2>Ciclo de instrução</h2>
+          </div>
+        </div>
+        <ol id="timeline" class="timeline"></ol>
+      </article>
+    </section>
+  </main>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
